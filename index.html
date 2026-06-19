@@ -775,32 +775,112 @@
             }
         }
 
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 200;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background: var(--gold);
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
         @media (max-width: 768px) {
-            .nav-links {
+            .hamburger {
                 display: flex;
-                flex-direction: row;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 0.5rem 1rem;
-                padding-top: 0.3rem;
-                width: 100%;
             }
-            .nav-container {
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--jungle-deep);
+                border-left: 1px solid var(--border-color);
                 flex-direction: column;
+                justify-content: center;
                 align-items: center;
-                gap: 0.3rem;
+                gap: 1.5rem;
+                padding: 2rem;
+                transition: right 0.3s ease;
+                z-index: 150;
+                backdrop-filter: blur(20px);
+                background: rgba(5, 20, 10, 0.95);
+            }
+
+            .nav-links.open {
+                right: 0;
+            }
+
+            .nav-links a {
+                font-size: 1.1rem;
+                padding: 0.5rem 1rem;
+                color: var(--ivory);
+            }
+
+            .nav-links a::after {
+                display: none;
+            }
+
+            .nav-links a:hover {
+                color: var(--gold);
+            }
+
+            .nav-container {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0;
                 padding: 0.3rem 0;
             }
+
             .logo {
                 font-size: 1rem;
             }
-            .nav-links a {
-                font-size: 0.8rem;
-                padding: 0.2rem 0.5rem;
-            }
+
             nav {
                 padding: 0.3rem 0;
             }
+
+            /* Overlay */
+            .nav-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 140;
+            }
+
+            .nav-overlay.active {
+                display: block;
+            }
+
             .hero-3d {
                 height: 280px;
                 min-height: 200px;
@@ -865,7 +945,12 @@
     <nav>
         <div class="nav-container">
             <a href="#home" class="logo">&lt;arnab.banerjee/&gt;</a>
-            <ul class="nav-links">
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="nav-links">
                 <li><a href="#about">About</a></li>
                 <li><a href="#education">Education</a></li>
                 <li><a href="#skills">Skills</a></li>
@@ -875,6 +960,7 @@
                 <li><a href="#contact">Contact</a></li>
             </ul>
         </div>
+        <div class="nav-overlay" id="nav-overlay"></div>
     </nav>
 
     <!-- ========== HERO ========== -->
@@ -1507,6 +1593,42 @@
             messageInput.addEventListener('keydown', function(e) {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                     sendBtn.click();
+                }
+            });
+        }
+
+        // ------------------------------------------------------------
+        // 7. HAMBURGER MENU (Mobile)
+        // ------------------------------------------------------------
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('nav-links');
+        const overlay = document.getElementById('nav-overlay');
+
+        if (hamburger && navLinks && overlay) {
+            function toggleMenu() {
+                hamburger.classList.toggle('active');
+                navLinks.classList.toggle('open');
+                overlay.classList.toggle('active');
+                document.body.style.overflow = navLinks.classList.contains('open') ? 'hidden' : '';
+            }
+
+            hamburger.addEventListener('click', toggleMenu);
+
+            overlay.addEventListener('click', toggleMenu);
+
+            // Close menu when a link is clicked
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navLinks.classList.contains('open')) {
+                        toggleMenu();
+                    }
+                });
+            });
+
+            // Close menu on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+                    toggleMenu();
                 }
             });
         }
