@@ -1,0 +1,19 @@
+# VS Code
+.vscode/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# User-specific files
+*.user
+*.userosscache
+*.sln.docstates
+
+# Resume details (personal information)
+Resume details/
